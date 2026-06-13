@@ -59,3 +59,11 @@ export interface AuthPayload {
   userId: number;
   role: 'admin' | 'driver';
 }
+
+export interface ShiftTime {
+  id: number;
+  shift: 'morning' | 'afternoon' | 'night';
+  start_time: string;
+  end_time: string;
+  updated_at: string;
+}

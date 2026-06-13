@@ -5,16 +5,19 @@ import { AuthPayload, AttendanceWithDetail } from '../types';
 
 const router = Router();
 
-// Shift time definitions for status calculation
-const SHIFT_TIMES: Record<string, { start: string; end: string }> = {
-  morning: { start: '06:00', end: '14:00' },
-  afternoon: { start: '14:00', end: '22:00' },
-  night: { start: '22:00', end: '06:00' },
-};
+function getShiftTimes(): Record<string, { start: string; end: string }> {
+  const rows = db.prepare('SELECT shift, start_time, end_time FROM shift_times').all() as Array<{ shift: string; start_time: string; end_time: string }>;
+  const result: Record<string, { start: string; end: string }> = {};
+  rows.forEach((row) => {
+    result[row.shift] = { start: row.start_time, end: row.end_time };
+  });
+  return result;
+}
 
 function determineStatus(shift: string, checkIn: string | null, checkOut: string | null): string {
   if (!checkIn && !checkOut) return 'absent';
-  const times = SHIFT_TIMES[shift];
+  const shiftTimes = getShiftTimes();
+  const times = shiftTimes[shift];
   if (!times) return 'normal';
 
   const isLate = checkIn ? checkIn > times.start : false;

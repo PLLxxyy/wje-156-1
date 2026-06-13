@@ -84,12 +84,6 @@ export interface DriverStat {
   abnormal_count: number;
 }
 
-export const SHIFT_LABELS: Record<string, string> = {
-  morning: '早班 (06:00-14:00)',
-  afternoon: '中班 (14:00-22:00)',
-  night: '晚班 (22:00-06:00)',
-};
-
 export const SHIFT_SHORT: Record<string, string> = {
   morning: '早班',
   afternoon: '中班',
@@ -103,3 +97,10 @@ export const STATUS_LABELS: Record<string, string> = {
   absent: '缺勤',
   late_and_early: '迟到+早退',
 };
+
+export interface ShiftTimeConfig {
+  start: string;
+  end: string;
+}
+
+export type ShiftTimes = Record<'morning' | 'afternoon' | 'night', ShiftTimeConfig>;

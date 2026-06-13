@@ -102,6 +102,18 @@ export function getDriverStats(year?: number, month?: number) {
   return request<any[]>(`/stats/driver${params}`);
 }
 
+// Shift times
+export function getShiftTimes() {
+  return request<Record<string, { start: string; end: string }>>('/shift-times');
+}
+
+export function updateShiftTimes(data: Record<string, { start: string; end: string }>) {
+  return request<{ message: string; data: Record<string, { start: string; end: string }> }>('/shift-times', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
 async function downloadCSV(url: string, filename: string) {
   const token = getToken();
   const res = await fetch(`${BASE}${url}`, {

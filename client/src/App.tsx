@@ -5,8 +5,9 @@ import ScheduleCalendar from './pages/ScheduleCalendar';
 import DriverSchedule from './pages/DriverSchedule';
 import AttendancePage from './pages/AttendancePage';
 import AdminStats from './pages/AdminStats';
+import ShiftTimesPage from './pages/ShiftTimesPage';
 
-type AdminPage = 'schedule' | 'stats';
+type AdminPage = 'schedule' | 'stats' | 'shift-times';
 type DriverPage = 'schedule' | 'attendance';
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
           <div className="header-nav">
             <button className={adminPage === 'schedule' ? 'active' : ''} onClick={() => setAdminPage('schedule')}>排班管理</button>
             <button className={adminPage === 'stats' ? 'active' : ''} onClick={() => setAdminPage('stats')}>统计后台</button>
+            <button className={adminPage === 'shift-times' ? 'active' : ''} onClick={() => setAdminPage('shift-times')}>时段配置</button>
           </div>
           <div className="header-right">
             <span className="header-role">管理员</span>
@@ -48,7 +50,9 @@ function App() {
           </div>
         </header>
         <main className="main-content">
-          {adminPage === 'schedule' ? <ScheduleCalendar showToast={showToast} /> : <AdminStats showToast={showToast} />}
+          {adminPage === 'schedule' ? <ScheduleCalendar showToast={showToast} /> :
+           adminPage === 'stats' ? <AdminStats showToast={showToast} /> :
+           <ShiftTimesPage showToast={showToast} />}
         </main>
         {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
       </div>

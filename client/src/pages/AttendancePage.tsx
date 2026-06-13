@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getTodayAttendance, checkin, checkout } from '../api';
-import { AttendanceRecord, SHIFT_LABELS, STATUS_LABELS } from '../types';
+import { AttendanceRecord, STATUS_LABELS } from '../types';
+import { useShiftTimes } from '../context/ShiftTimesContext';
 
 interface Props {
   showToast: (msg: string, type?: string) => void;
@@ -10,6 +11,7 @@ export default function AttendancePage({ showToast }: Props) {
   const [record, setRecord] = useState<AttendanceRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const { getShiftLabel } = useShiftTimes();
 
   useEffect(() => {
     loadToday();
@@ -92,7 +94,7 @@ export default function AttendancePage({ showToast }: Props) {
           </div>
           <div className="attendance-info-item">
             <label>班次</label>
-            <span>{SHIFT_LABELS[record.shift || ''] || record.shift}</span>
+            <span>{getShiftLabel(record.shift || '')}</span>
           </div>
           <div className="attendance-info-item">
             <label>线路</label>

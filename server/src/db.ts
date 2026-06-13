@@ -55,6 +55,14 @@ export function initDatabase(): void {
       FOREIGN KEY (schedule_id) REFERENCES schedules(id),
       FOREIGN KEY (driver_id) REFERENCES users(id)
     );
+
+    CREATE TABLE IF NOT EXISTS shift_times (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      shift TEXT UNIQUE NOT NULL CHECK(shift IN ('morning', 'afternoon', 'night')),
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now', 'localtime'))
+    );
   `);
 
   // Seed data
@@ -84,6 +92,17 @@ export function initDatabase(): void {
     insertRoute.run('3路', 'L003', '汽车站', '工业园', '京A·34567');
     insertRoute.run('5路', 'L005', '市中心', '高铁站', '京A·45678');
     insertRoute.run('8路', 'L008', '体育馆', '医院', '京A·56789');
+  }
+
+  // Seed shift times
+  const shiftCount = (db.prepare('SELECT COUNT(*) as cnt FROM shift_times').get() as { cnt: number }).cnt;
+  if (shiftCount === 0) {
+    const insertShift = db.prepare(
+      'INSERT INTO shift_times (shift, start_time, end_time) VALUES (?, ?, ?)'
+    );
+    insertShift.run('morning', '06:00', '14:00');
+    insertShift.run('afternoon', '14:00', '22:00');
+    insertShift.run('night', '22:00', '06:00');
   }
 }
 

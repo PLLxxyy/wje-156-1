@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getSchedules, getRoutes, getDrivers, createBatchSchedules, deleteSchedule } from '../api';
-import { Schedule, Route, SHIFT_LABELS, SHIFT_SHORT } from '../types';
+import { Schedule, Route, SHIFT_SHORT } from '../types';
+import { useShiftTimes } from '../context/ShiftTimesContext';
 
 interface Props {
   showToast: (msg: string, type?: string) => void;
@@ -17,6 +18,7 @@ export default function ScheduleCalendar({ showToast }: Props) {
   const [showModal, setShowModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [showDetail, setShowDetail] = useState<string | null>(null);
+  const { getShiftLabel } = useShiftTimes();
 
   // Batch form
   const [batchStart, setBatchStart] = useState('');
@@ -294,9 +296,9 @@ export default function ScheduleCalendar({ showToast }: Props) {
                             onChange={e => setBatchDriverShifts(prev => ({ ...prev, [d.id]: e.target.value }))}
                           >
                             <option value="">不排班</option>
-                            <option value="morning">早班 (06:00-14:00)</option>
-                            <option value="afternoon">中班 (14:00-22:00)</option>
-                            <option value="night">晚班 (22:00-06:00)</option>
+                            <option value="morning">{getShiftLabel('morning')}</option>
+                            <option value="afternoon">{getShiftLabel('afternoon')}</option>
+                            <option value="night">{getShiftLabel('night')}</option>
                           </select>
                         </td>
                       </tr>

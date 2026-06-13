@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getOverviewStats, getRouteStats, getDriverStats, getAttendanceList, exportScheduleCSV, exportAttendanceCSV } from '../api';
 import { OverviewStats, RouteStat, DriverStat, STATUS_LABELS, SHIFT_SHORT } from '../types';
+import { useShiftTimes } from '../context/ShiftTimesContext';
 
 interface Props {
   showToast: (msg: string, type?: string) => void;
@@ -16,6 +17,7 @@ export default function AdminStats({ showToast }: Props) {
   const [driverStats, setDriverStats] = useState<DriverStat[]>([]);
   const [attendanceList, setAttendanceList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const { getShiftLabel } = useShiftTimes();
 
   useEffect(() => {
     loadData();
@@ -292,7 +294,7 @@ export default function AdminStats({ showToast }: Props) {
                         <td>{a.date}</td>
                         <td>{a.driver_name}</td>
                         <td>{a.route_no}</td>
-                        <td>{SHIFT_SHORT[a.shift] || a.shift}</td>
+                        <td>{getShiftLabel(a.shift)}</td>
                         <td>{a.check_in || '-'}</td>
                         <td>{a.check_out || '-'}</td>
                         <td><span className={`tag ${statusClass(a.status)}`}>{STATUS_LABELS[a.status]}</span></td>

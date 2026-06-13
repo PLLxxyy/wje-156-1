@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getSchedules } from '../api';
-import { Schedule, SHIFT_LABELS, SHIFT_SHORT } from '../types';
+import { Schedule, SHIFT_SHORT } from '../types';
+import { useShiftTimes } from '../context/ShiftTimesContext';
 
 export default function DriverSchedule() {
   const today = new Date();
@@ -9,6 +10,7 @@ export default function DriverSchedule() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const { getShiftLabel } = useShiftTimes();
 
   useEffect(() => {
     loadSchedules();
@@ -125,7 +127,7 @@ export default function DriverSchedule() {
             selectedSchedules.map(s => (
               <div key={s.id} style={{ padding: '12px 0', borderBottom: '1px solid #eee' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-                  <span className={`shift-badge shift-${s.shift}`} style={{ fontSize: 13, padding: '4px 12px' }}>{SHIFT_LABELS[s.shift]}</span>
+                  <span className={`shift-badge shift-${s.shift}`} style={{ fontSize: 13, padding: '4px 12px' }}>{getShiftLabel(s.shift)}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 13, color: '#555' }}>
                   <div>线路：{s.route_no} {s.route_name}</div>
