@@ -14,19 +14,46 @@ function getShiftTimes(): Record<string, { start: string; end: string }> {
   return result;
 }
 
-function determineStatus(shift: string, checkIn: string | null, checkOut: string | null): string {
+export function determineStatus(shift: string, checkIn: string | null, checkOut: string | null, shiftTimes?: Record<string, { start: string; end: string }>): string {
   if (!checkIn && !checkOut) return 'absent';
-  const shiftTimes = getShiftTimes();
-  const times = shiftTimes[shift];
+  const times = (shiftTimes || getShiftTimes())[shift];
   if (!times) return 'normal';
 
-  const isLate = checkIn ? checkIn > times.start : false;
-  const isEarly = checkOut ? checkOut < times.end : false;
+  const isOvernight = times.start > times.end;
+
+  let isLate = false;
+  let isEarly = false;
+
+  if (isOvernight) {
+    isLate = checkIn ? (checkIn > times.start || checkIn <= times.end) : false;
+    isEarly = checkOut ? (checkOut < times.end || checkOut > times.start) : false;
+  } else {
+    isLate = checkIn ? checkIn > times.start : false;
+    isEarly = checkOut ? checkOut < times.end : false;
+  }
 
   if (isLate && isEarly) return 'late_and_early';
   if (isLate) return 'late';
   if (isEarly) return 'early_leave';
   return 'normal';
+}
+
+export function recalcAllAttendanceStatus(): void {
+  const shiftTimes = getShiftTimes();
+  const rows = db.prepare(`
+    SELECT a.id, a.check_in, a.check_out, s.shift
+    FROM attendance a
+    JOIN schedules s ON a.schedule_id = s.id
+  `).all() as Array<{ id: number; check_in: string | null; check_out: string | null; shift: string }>;
+
+  const updateStmt = db.prepare('UPDATE attendance SET status = ? WHERE id = ?');
+  const transaction = db.transaction(() => {
+    for (const row of rows) {
+      const status = determineStatus(row.shift, row.check_in, row.check_out, shiftTimes);
+      updateStmt.run(status, row.id);
+    }
+  });
+  transaction();
 }
 
 // POST /api/attendance/checkin - 签到
@@ -116,7 +143,11 @@ router.get('/today', authMiddleware, (req: Request, res: Response) => {
     JOIN schedules s ON a.schedule_id = s.id
     JOIN routes r ON s.route_id = r.id
     WHERE a.driver_id = ? AND s.date = ?
-  `).get(user.userId, today);
+  `).get(user.userId, today) as any;
+
+  if (record) {
+    record.status = determineStatus(record.shift, record.check_in, record.check_out);
+  }
 
   res.json(record || null);
 });
@@ -143,6 +174,9 @@ router.get('/', authMiddleware, adminOnly, (req: Request, res: Response) => {
   sql += ' ORDER BY s.date DESC, s.shift';
 
   const records = db.prepare(sql).all(...params) as AttendanceWithDetail[];
+  records.forEach((r: any) => {
+    r.status = determineStatus(r.shift, r.check_in, r.check_out);
+  });
   res.json(records);
 });
 

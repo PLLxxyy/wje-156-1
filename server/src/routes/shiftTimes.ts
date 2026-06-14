@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import db from '../db';
 import { authMiddleware, adminOnly } from '../middleware/auth';
 import { ShiftTime } from '../types';
+import { recalcAllAttendanceStatus } from './attendance';
 
 const router = Router();
 
@@ -55,6 +56,8 @@ router.put('/', authMiddleware, adminOnly, (req: Request, res: Response) => {
   });
 
   transaction();
+
+  recalcAllAttendanceStatus();
 
   const updated = db.prepare(
     'SELECT * FROM shift_times ORDER BY id'
